@@ -1,0 +1,114 @@
+[build-system]
+requires = ["uv_build"]
+build-backend = "uv_build"
+
+[project]
+name = "medmcp-anonymize"
+version = "0.0.0"
+description = "De-identify imaging datasets: DICOM headers, JSON sidecars, tables, file names, and defacing."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Julian McGinnis", email = "julian.mcginnis@tum.de" },
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Healthcare Industry",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+keywords = ["medical", "image processing", "ai-agent", "mcp"]
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=1.0,<2",       # FastMCP moved in 2.x; same pin as the other stacks
+    "pydicom>=3.0",
+    "dicognito>=0.19",    # DICOM PS3.15 de-identification (MIT)
+    "nibabel>=5.2",
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+# Defacing: HD-BET brain mask (Apache-2.0) + quickshear (BSD). Pulls in torch.
+deface = ["hd-bet>=2.0.1", "quickshear>=1.2"]
+
+[project.scripts]
+medmcp-anonymize = "medmcp_anonymize.server:main"
+
+[project.entry-points."medmcp.stacks"]
+medmcp-anonymize = "medmcp_anonymize.server:server_config"
+
+# How a downstream "core" package declares this package as an optional extra:
+# [project.optional-dependencies]
+# neuro = ["medmcp-neuro>=0.1"]
+
+[project.urls]
+Homepage = "https://github.com/medmcp/medmcp-anonymize"
+Issues = "https://github.com/medmcp/medmcp-anonymize/issues"
+
+# Pin git-sourced medmcp packages during development:
+# [tool.uv.sources]
+# medmcp-dicom = { git = "https://github.com/medmcp/medmcp-dicom", branch = "main" }
+
+[dependency-groups]
+test = [
+    "pytest>=9",
+    "pytest-asyncio>=1.2",
+]
+quality = [
+    "ruff>=0.15",
+    "pyright>=1.1.400",
+    "pre-commit>=4.5",
+]
+dev = [
+    { include-group = "test" },
+    { include-group = "quality" },
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade
+    "B",        # flake8-bugbear
+    "SIM",      # flake8-simplify
+    "RUF",      # ruff-specific
+    "D",        # pydocstyle
+]
+
+ignore = ["D100", "D104"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+# HD-BET, quickshear and dicognito ship no stubs and none exist on typeshed.
+reportMissingTypeStubs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
