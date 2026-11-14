@@ -242,7 +242,9 @@ def deidentify_files(
     Args:
         input_dir: Folder to copy (BIDS or any NIfTI layout, with JSON and tables).
         output_dir: New, empty folder.
-        rename: Old → new for names or IDs in paths and table cells.
+        rename: Old → new for names or IDs in paths and table cells. Without it,
+            names in folder or file names stay; the check at the end flags any name
+            or ID from the original's sidecars and tables that is still there.
         dates: ``"remove"`` (default) drops date and time keys from sidecars;
             ``"keep"`` leaves them.
     """
@@ -251,8 +253,11 @@ def deidentify_files(
     out = Path(output_dir)
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(f"{out} is not empty; choose a new folder")
+    # Names and IDs from the original: the copy's sidecars no longer hold them, so the
+    # check below would not know what to look for in folder names and table cells.
+    known = scan_folder(Path(input_dir)).identifiers
     res = deidentify_files_folder(Path(input_dir), out, rename=rename, dates=dates)
-    check = scan_folder(out)
+    check = scan_folder(out, known_identifiers=known)
     return FilesDeidResultDict(
         output_dir=str(out),
         files=res.n_files,
@@ -266,8 +271,11 @@ def deidentify_files(
         _render=(
             "DISPLAY RULES — follow exactly:\n"
             "Say what was removed (sidecar keys with counts, table columns, renamed paths), "
-            "then remaining_summary and any remaining findings. Say that faces in head scans "
-            "are not removed by this step (`deface`). " + _PRIVACY
+            "then remaining_summary and any remaining findings. If a remaining finding is a "
+            "name or ID in a path or table, say plainly that the copy is NOT de-identified "
+            "yet and must not be shared, and offer to run again with `rename` mapping each "
+            "subject's folder name to a pseudonym (sub-001, sub-002, ...) in a new folder. "
+            "Say that faces in head scans are not removed by this step (`deface`). " + _PRIVACY
         ),
     )
 

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `deidentify_files`: a name or ID left in a folder or file name (no `rename` given), or in a table cell, was not flagged by the check at the end, because the copy's sidecars no longer held the names to look for. The check now searches for the original's names and IDs (from sidecars and name/ID table columns), the result says the copy is not de-identified while such findings remain, and the report masks the whole path component (a short surname leaked next to `[ID]`).
+
 - Tools whose libraries start worker processes (`deface`: HD-BET's nnU-Net) no longer hang under
   the agent: workers are spawned instead of forked (a forked child inherited
   stdin's lock from the stdio transport's reader thread and hung at start), and
