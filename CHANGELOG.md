@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Tools whose libraries start worker processes (`deface`: HD-BET's nnU-Net) no longer hang under
+  the agent: workers are spawned instead of forked (a forked child inherited
+  stdin's lock from the stdio transport's reader thread and hung at start), and
+  what libraries and workers print goes to the log instead of the JSON-RPC
+  stream.
+
 ### Changed
 
 - `LICENSE` is no longer a template-shared file: the licence is each stack's own
