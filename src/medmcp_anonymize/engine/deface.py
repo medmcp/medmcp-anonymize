@@ -29,8 +29,8 @@ _predictors: dict[str, Any] = {}
 def _predictor(device: str) -> Any:
     """HD-BET's nnU-Net predictor, loaded once per process (weights baked into the image)."""
     if device not in _predictors:
-        import torch
-        from HD_BET.hd_bet_prediction import get_hdbet_predictor
+        import torch  # pyright: ignore[reportMissingImports]  # deface extra, image only
+        from HD_BET.hd_bet_prediction import get_hdbet_predictor  # pyright: ignore[reportMissingImports]
 
         _predictors[device] = get_hdbet_predictor(
             use_tta=False, device=torch.device(device), verbose=False
@@ -41,7 +41,7 @@ def _predictor(device: str) -> Any:
 def default_device() -> str:
     """``cuda`` when a GPU is visible, else ``cpu``."""
     try:
-        import torch
+        import torch  # pyright: ignore[reportMissingImports]  # deface extra, image only
 
         return "cuda" if torch.cuda.is_available() else "cpu"
     except ImportError:
@@ -50,7 +50,7 @@ def default_device() -> str:
 
 def brain_mask(image_path: Path, mask_path: Path, device: str) -> Path:
     """Write HD-BET's brain mask for *image_path* to *mask_path*."""
-    from HD_BET.hd_bet_prediction import hdbet_predict
+    from HD_BET.hd_bet_prediction import hdbet_predict  # pyright: ignore[reportMissingImports]
 
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "bet.nii.gz"
@@ -119,7 +119,7 @@ def _quickshear(img: nib.Nifti1Image, mask: nib.Nifti1Image, buff: int) -> nib.N
     """
     import types
 
-    import quickshear as qs
+    import quickshear as qs  # pyright: ignore[reportMissingImports]
 
     shim = types.SimpleNamespace(**{k: getattr(np, k) for k in dir(np) if not k.startswith("__")})
     shim.cross = _cross2d

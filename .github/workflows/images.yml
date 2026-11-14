@@ -129,16 +129,16 @@ jobs:
       # Smoke test: the installed package must launch and register its tools.
       # Runs natively on each arch, so an arm64-only import failure (a dependency
       # with no aarch64 wheel, say) is caught here rather than at install time.
-      # CHANGE ME: assert your own tool names.
       - name: Smoke test (tool registration)
         run: |
           docker run --rm --entrypoint python \
             ghcr.io/medmcp/${{ env.STACK }}:main-${{ matrix.arch }} -c "
           import asyncio
-          from medmcp_template.server import mcp
-          names = [t.name for t in asyncio.run(mcp.list_tools())]
+          from medmcp_anonymize.server import mcp
+          names = sorted(t.name for t in asyncio.run(mcp.list_tools()))
           print('registered tools:', names)
-          assert 'add_numbers' in names, names
+          expected = ['deface', 'deidentify_dicom', 'deidentify_files', 'scan_identifiers']
+          assert names == expected, names
           "
       # The discovery label must parse — the core reads it to build the launch
       # recipe, and a malformed label makes the stack uninstallable.
