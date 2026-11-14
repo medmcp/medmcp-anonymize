@@ -1482,6 +1482,7 @@ dev = [
     { name = "pyright" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
+    { name = "quickshear" },
     { name = "ruff" },
 ]
 quality = [
@@ -1492,6 +1493,7 @@ quality = [
 test = [
     { name = "pytest" },
     { name = "pytest-asyncio" },
+    { name = "quickshear" },
 ]
 
 [package.metadata]
@@ -1513,6 +1515,7 @@ dev = [
     { name = "pyright", specifier = ">=1.1.400" },
     { name = "pytest", specifier = ">=9" },
     { name = "pytest-asyncio", specifier = ">=1.2" },
+    { name = "quickshear", specifier = ">=1.2" },
     { name = "ruff", specifier = ">=0.15" },
 ]
 quality = [
@@ -1523,6 +1526,7 @@ quality = [
 test = [
     { name = "pytest", specifier = ">=9" },
     { name = "pytest-asyncio", specifier = ">=1.2" },
+    { name = "quickshear", specifier = ">=1.2" },
 ]
 
 [[package]]
