@@ -59,6 +59,9 @@ class ScanReport:
     face_candidates: list[str] = field(default_factory=lambda: [])
     already_deidentified: int = 0
     truncated: bool = False
+    # Names and IDs read from headers and identifying table columns. Kept so a scan
+    # of a de-identified copy can look for them; never shown to the user.
+    identifiers: set[str] = field(default_factory=lambda: set[str]())
 
     def summary(self) -> dict[str, int]:
         """Findings per kind."""
@@ -179,7 +182,7 @@ def _scan_json(path: Path, rel: str, report: ScanReport, ids: set[str]) -> None:
     del body
 
 
-def _scan_table(path: Path, rel: str, report: ScanReport) -> list[list[str]]:
+def _scan_table(path: Path, rel: str, report: ScanReport, ids: set[str]) -> list[list[str]]:
     report.n_tables += 1
     try:
         text = path.read_text(encoding="utf-8-sig", errors="replace")
@@ -194,7 +197,10 @@ def _scan_table(path: Path, rel: str, report: ScanReport) -> list[list[str]]:
         return []
     for col, header in enumerate(rows[0]):
         if rules.TABLE_COLUMN.search(rules.normalise_column(header)):
-            filled = sum(1 for r in rows[1:] if col < len(r) and r[col].strip())
+            values = [r[col].strip() for r in rows[1:] if col < len(r) and r[col].strip()]
+            filled = len(values)
+            if rules.TABLE_NAME_OR_ID.search(rules.normalise_column(header)):
+                ids.update(values)
             if filled:
                 report.findings.append(Finding("table", rel, header, f"{filled} filled cells"))
         elif any(
@@ -204,10 +210,17 @@ def _scan_table(path: Path, rel: str, report: ScanReport) -> list[list[str]]:
     return rows
 
 
-def scan_folder(root: Path, *, max_files: int = 50_000) -> ScanReport:
-    """Scan every file under *root* for identifying information."""
+def scan_folder(
+    root: Path, *, max_files: int = 50_000, known_identifiers: set[str] | None = None
+) -> ScanReport:
+    """Scan every file under *root* for identifying information.
+
+    ``known_identifiers`` are names and IDs from elsewhere (the original of a
+    de-identified copy): the copy's own headers no longer contain them, so without
+    them a name left in a folder name would go unnoticed.
+    """
     report = ScanReport(root=str(root))
-    ids: set[str] = set()
+    ids: set[str] = set(known_identifiers or ())
     tables: dict[str, list[list[str]]] = {}
     paths: list[str] = []
     face_seen: set[str] = set()
@@ -222,7 +235,7 @@ def scan_folder(root: Path, *, max_files: int = 50_000) -> ScanReport:
         if name.endswith(".json"):
             _scan_json(path, rel, report, ids)
         elif path.suffix.lower() in _TABLE_SUFFIXES:
-            tables[rel] = _scan_table(path, rel, report)
+            tables[rel] = _scan_table(path, rel, report, ids)
         elif name.endswith(_NIFTI_SUFFIXES):
             report.n_nifti += 1
         else:
@@ -230,6 +243,7 @@ def scan_folder(root: Path, *, max_files: int = 50_000) -> ScanReport:
             if ds is not None:
                 _scan_dicom(path, ds, rel, report, ids)
     # Identifiers seen in headers, searched for where they should not be.
+    report.identifiers = set(ids)
     tokens = rules.identifier_tokens(ids)
     # Reported once per path component, not once per file below it.
     leaked: dict[str, set[str]] = defaultdict(set)
@@ -261,7 +275,8 @@ def scan_folder(root: Path, *, max_files: int = 50_000) -> ScanReport:
             )
         )
     for rel, rows in tables.items():
-        hits = sum(1 for r in rows[1:] for c in r if c.strip().lower() in tokens)
+        # Like paths: a cell holding a name piece ("Mueller_Hans", "Hans Mueller") counts.
+        hits = sum(1 for r in rows[1:] for c in r if any(t in c.strip().lower() for t in tokens))
         if hits:
             report.findings.append(
                 Finding("table", rel, "names or IDs from the headers", f"{hits} cells")
@@ -278,11 +293,15 @@ def scan_folder(root: Path, *, max_files: int = 50_000) -> ScanReport:
 
 
 def mask_path(text: str, tokens: set[str]) -> str:
-    """*text* with every identifier token replaced by ``[ID]`` and dates by ``[date]``."""
-    out = text
-    for token in sorted(tokens, key=len, reverse=True):
-        out = re.sub(re.escape(token), "[ID]", out, flags=re.IGNORECASE)
-    return rules.DATE_PATTERN.sub("[date]", out)
+    """*text* with identifiers replaced by ``[ID]`` and dates by ``[date]``.
+
+    A path component that contains an identifier is masked whole: the rest of
+    ``DOE_JOHN`` is as identifying as the part long enough to be a token.
+    """
+    low_tokens = [t.lower() for t in tokens]
+    parts = re.split(r"([/\\])", text)
+    masked = ["[ID]" if any(t in part.lower() for t in low_tokens) else part for part in parts]
+    return rules.DATE_PATTERN.sub("[date]", "".join(masked))
 
 
 def _dedupe(findings: list[Finding]) -> list[Finding]:

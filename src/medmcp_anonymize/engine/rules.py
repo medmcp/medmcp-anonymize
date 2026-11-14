@@ -125,6 +125,15 @@ TABLE_COLUMN = re.compile(
     re.IGNORECASE,
 )
 
+# The subset of identifying columns whose values name or number a person (not
+# addresses or phone numbers): their values are searched for in paths and cells.
+TABLE_NAME_OR_ID = re.compile(
+    r"^(?:.*\b)?(?:first|last|given|family|full|patient|pat|sur|maiden)?_?name$"
+    r"|(?:^|_)(?:mrn|medical_?record|record_?number|patient_?id|pid|kis|fallnummer|case_?number"
+    r"|accession)(?:_?(?:no|nr|number|id))?$",
+    re.IGNORECASE,
+)
+
 # Dates as people write them: 1999-09-23, 19990923, 23.09.1999, 09/23/1999, Sep1999.
 DATE_PATTERN = re.compile(
     r"(?<!\d)(?:19|20)\d{2}[-_.]?(?:0[1-9]|1[0-2])[-_.]?(?:0[1-9]|[12]\d|3[01])(?!\d)"

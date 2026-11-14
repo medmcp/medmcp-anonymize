@@ -145,6 +145,25 @@ def test_deidentify_files_bids(tmp_path: Path) -> None:
     assert res["remaining_findings"] == []
 
 
+def test_deidentify_files_flags_names_left_in_paths(tmp_path: Path) -> None:
+    """Without ``rename`` a name in a folder name survives, and the check says so."""
+    src = tmp_path / "export"
+    folder = src / "Mueller_Hans" / "anat"
+    folder.mkdir(parents=True)
+    nib.save(nib.Nifti1Image(np.zeros((4, 4, 4), np.float32), np.eye(4)), folder / "t1.nii.gz")
+    (folder / "t1.json").write_text(json.dumps({"PatientName": "Mueller^Hans", "EchoTime": 0.003}))
+    (src / "clinical.csv").write_text("patient_name,folder,edss\nHans Mueller,Mueller_Hans,2.0\n")
+    res = deidentify_files(src, tmp_path / "out")
+    assert res["json_keys_removed"] == {"PatientName": 1}
+    kinds = {(f["kind"], f["field"]) for f in res["remaining_findings"]}
+    assert ("path", "name or ID from the headers in the path") in kinds
+    assert ("table", "names or IDs from the headers") in kinds  # the 'folder' column
+    # The finding names where, never the name itself.
+    assert all("mueller" not in str(f).lower() for f in res["remaining_findings"])
+    assert all("hans" not in str(f).lower() for f in res["remaining_findings"])
+    assert "NOT de-identified" in res["_render"]
+
+
 def test_deface_with_given_mask_keeps_the_brain(tmp_path: Path) -> None:
     """With a brain mask, the face side is cut and the brain is unchanged."""
     shape = (40, 48, 40)
