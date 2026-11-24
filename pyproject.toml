@@ -28,7 +28,7 @@ classifiers = [
 keywords = ["medical", "image processing", "ai-agent", "mcp"]
 requires-python = ">=3.12"
 dependencies = [
-    "mcp>=1.0,<2",       # FastMCP moved in 2.x; same pin as the other stacks
+    "mcp>=1.19,<2",      # FastMCP moved in 2.x; same pin as the other stacks
     "pydicom>=3.0",
     "dicognito>=0.19",    # DICOM PS3.15 de-identification (MIT)
     "nibabel>=5.2",

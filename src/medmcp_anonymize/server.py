@@ -14,6 +14,7 @@ import anyio
 from mcp.server.fastmcp import FastMCP
 from mcp.server.stdio import stdio_server
 
+from medmcp_anonymize.effects import tool_effect
 from medmcp_anonymize.tools.anonymize import (
     deface,
     deidentify_dicom,
@@ -23,10 +24,13 @@ from medmcp_anonymize.tools.anonymize import (
 
 mcp = FastMCP("medmcp-anonymize")
 
-mcp.add_tool(scan_identifiers)
-mcp.add_tool(deidentify_dicom)
-mcp.add_tool(deidentify_files)
-mcp.add_tool(deface)
+# All four write only new files: identifiers_found.csv; a copy into an empty
+# output_dir (refused when not empty or inside the input); a defaced image that may
+# not be the input. The originals are only read.
+mcp.add_tool(scan_identifiers, **tool_effect("writes_new"))
+mcp.add_tool(deidentify_dicom, **tool_effect("writes_new"))
+mcp.add_tool(deidentify_files, **tool_effect("writes_new"))
+mcp.add_tool(deface, **tool_effect("writes_new"))
 
 
 def server_config() -> dict[str, object]:
