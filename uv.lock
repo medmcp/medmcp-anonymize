@@ -1501,7 +1501,7 @@ requires-dist = [
     { name = "dicognito", specifier = ">=0.19" },
     { name = "hd-bet", marker = "extra == 'deface'", specifier = ">=2.0.1" },
     { name = "matplotlib", specifier = ">=3.8" },
-    { name = "mcp", specifier = ">=1.0,<2" },
+    { name = "mcp", specifier = ">=1.19,<2" },
     { name = "nibabel", specifier = ">=5.2" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pydicom", specifier = ">=3.0" },

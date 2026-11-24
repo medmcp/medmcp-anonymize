@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Every tool declares its effect (read-only, writes new files, destructive) for MedMCP's approval card.
 - A test asserting `server_config()` still satisfies the core's autodiscovery
   contract, and a commented `startup_timeout_sec` beside it. A stack that answers
   too slowly is dropped with no tools and no error, which is a miserable thing to
