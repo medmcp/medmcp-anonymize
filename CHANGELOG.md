@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
 ### Fixed
 
 - `deidentify_files`: a name or ID left in a folder or file name (no `rename` given), or in a table cell, was not flagged by the check at the end, because the copy's sidecars no longer held the names to look for. The check now searches for the original's names and IDs (from sidecars and name/ID table columns), the result says the copy is not de-identified while such findings remain, and the report masks the whole path component (a short surname leaked next to `[ID]`).
@@ -41,26 +43,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a bundled-tools table plus a citation section, matching `NOTICE`, which already asked
   for both. `scripts/rename.sh` names `NOTICE` in its closing checklist, which it
   never did.
-
-### Added
-
-- Releases: a version tag publishes the image as `:X.Y.Z`, `:X.Y` and `:latest`, signed, with a GitHub Release, and the stack reports its own version to MedMCP. Before, it reported the mcp library's version.
-- Every tool declares its effect (read-only, writes new files, destructive) for MedMCP's approval card.
-- A test asserting `server_config()` still satisfies the core's autodiscovery
-  contract, and a commented `startup_timeout_sec` beside it. A stack that answers
-  too slowly is dropped with no tools and no error, which is a miserable thing to
-  debug from the far side.
-
-- Shared-file sync: `scripts/shared-files.txt` lists what every stack inherits from
-  this template, `scripts/sync-from-template.sh` pulls those files into a stack, and
-  a **Template drift** workflow reports when one has diverged. Four such drifts had
-  already accumulated across the stacks, unnoticed.
-- `NOTICE`, `certs/` (+ `.gitignore` rules) and `.all-contributorsrc`, so a scaffolded
-  stack starts with attribution, proxy-friendly builds and contributor credit rather
-  than acquiring them one repo at a time.
-
-### Changed
-
 - README carries the all-contributors markers and points at `NOTICE` from the
   licence section, so `.all-contributorsrc` has somewhere to render and the
   attribution file is actually discoverable.
@@ -92,3 +74,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Contributor docs: README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY
 - Issue and PR templates with medical-context PHI warnings
 - Rename helper script for one-shot placeholder replacement
+
+### Added
+
+- Releases: a version tag publishes the image as `:X.Y.Z`, `:X.Y` and `:latest`, signed, with a GitHub Release, and the stack reports its own version to MedMCP. Before, it reported the mcp library's version.
+- Every tool declares its effect (read-only, writes new files, destructive) for MedMCP's approval card.
+- A test asserting `server_config()` still satisfies the core's autodiscovery
+  contract, and a commented `startup_timeout_sec` beside it. A stack that answers
+  too slowly is dropped with no tools and no error, which is a miserable thing to
+  debug from the far side.
+
+- Shared-file sync: `scripts/shared-files.txt` lists what every stack inherits from
+  this template, `scripts/sync-from-template.sh` pulls those files into a stack, and
+  a **Template drift** workflow reports when one has diverged. Four such drifts had
+  already accumulated across the stacks, unnoticed.
+- `NOTICE`, `certs/` (+ `.gitignore` rules) and `.all-contributorsrc`, so a scaffolded
+  stack starts with attribution, proxy-friendly builds and contributor credit rather
+  than acquiring them one repo at a time.
+

@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "medmcp-anonymize"
-version = "0.0.0"
+version = "0.1.0"
 description = "De-identify imaging datasets: DICOM headers, JSON sidecars, tables, file names, and defacing."
 readme = "README.md"
 license = { file = "LICENSE" }
