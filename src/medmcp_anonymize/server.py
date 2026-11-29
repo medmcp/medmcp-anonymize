@@ -14,6 +14,7 @@ import anyio
 from mcp.server.fastmcp import FastMCP
 from mcp.server.stdio import stdio_server
 
+from medmcp_anonymize import __version__
 from medmcp_anonymize.effects import tool_effect
 from medmcp_anonymize.tools.anonymize import (
     deface,
@@ -23,6 +24,10 @@ from medmcp_anonymize.tools.anonymize import (
 )
 
 mcp = FastMCP("medmcp-anonymize")
+
+# Report this stack's own version in the MCP handshake (serverInfo.version). FastMCP
+# takes no version argument and otherwise reports the mcp library's version.
+mcp._mcp_server.version = __version__  # pyright: ignore[reportPrivateUsage]
 
 # All four write only new files: identifiers_found.csv; a copy into an empty
 # output_dir (refused when not empty or inside the input); a defaced image that may
