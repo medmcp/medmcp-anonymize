@@ -27,7 +27,7 @@ never modified.
 | dicognito | `deidentify_dicom` | [blairconrad/dicognito](https://github.com/blairconrad/dicognito), package dependency | MIT |
 | pydicom | all DICOM reading/writing | [pydicom](https://github.com/pydicom/pydicom), package dependency | MIT |
 | HD-BET (code) | `deface` (brain mask) | [MIC-DKFZ/HD-BET](https://github.com/MIC-DKFZ/HD-BET), package dependency | Apache-2.0 |
-| HD-BET weights | `deface` | Zenodo record 14445620, baked into the image | see the Zenodo record |
+| HD-BET weights | `deface` | Zenodo record 14445620, baked into the image | CC BY 4.0 |
 | quickshear | `deface` (cut plane) | [nipy/quickshear](https://github.com/nipy/quickshear), package dependency | BSD-3-Clause |
 
 ### Tested on
