@@ -145,7 +145,8 @@ def scan_identifiers(input_dir: Path, output_dir: Path | None = None) -> ScanRes
 
     Args:
         input_dir: Absolute path of the folder to check.
-        output_dir: Folder for the findings table. Default ``results/medmcp/anonymize/<the folder's parents>/``;
+        output_dir: Folder for the findings table. Default
+            ``results/medmcp/anonymize/<the folder's parents>/``;
             a given folder is used as is. The table is ``<folder name>_identifiers-found.csv``
             (``identifiers-found.csv`` when the folder's name itself holds an
             identifier), with a ``.json`` sidecar.
