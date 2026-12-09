@@ -11,7 +11,8 @@ Bundled third-party tools and model weights
     MIT. https://github.com/blairconrad/dicognito
   - pydicom (all DICOM handling). MIT. https://github.com/pydicom/pydicom
   - HD-BET (deface) — brain extraction; code Apache-2.0, weights from Zenodo
-    record 14445620 baked into the image. https://github.com/MIC-DKFZ/HD-BET
+    record 14445620 ("HD-BET v1.5 parameters", CC BY 4.0,
+    https://zenodo.org/records/14445620) baked into the image. https://github.com/MIC-DKFZ/HD-BET
     Cite: Isensee F, et al., "Automated brain extraction of multisequence MRI
     using artificial neural networks", Hum Brain Mapp (2019).
   - quickshear (deface) — defacing by a plane under the brain mask.
