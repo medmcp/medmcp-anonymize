@@ -29,7 +29,7 @@ mcp = FastMCP("medmcp-anonymize")
 # takes no version argument and otherwise reports the mcp library's version.
 mcp._mcp_server.version = __version__  # pyright: ignore[reportPrivateUsage]
 
-# All four write only new files: identifiers_found.csv; a copy into an empty
+# All four write only new files: the findings table; a copy into an empty
 # output_dir (refused when not empty or inside the input); a defaced image that may
 # not be the input. The originals are only read.
 mcp.add_tool(scan_identifiers, **tool_effect("writes_new"))

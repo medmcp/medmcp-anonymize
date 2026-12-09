@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Files follow MedMCP's file convention (`_outputs.py`, copied from medmcp-template).
+  `output_dir` / `output_path` are now optional on every tool; a folder or file you
+  name is used exactly. Every output gets a `.json` sidecar. Sidecars of
+  de-identified outputs name no source path (it can hold an identifier), seed,
+  `rename` table or mapping.
+- De-identified copies default to `<folder>_desc-anon/` beside the input (named
+  `dataset_desc-anon` when the input folder's name holds a name, ID or date from the
+  data); the sidecar sits beside the folder, never inside it. The mapping CSV keeps
+  no default: it is written only where asked and never inside the copy.
+- Results now carry `sidecar_path` (and `findings_sidecar`, `qc_sidecar`,
+  `mapping_sidecar`).
+
+| Tool | Before | After |
+|---|---|---|
+| `scan_identifiers` | `<output_dir>/identifiers_found.csv` (required) | `results/medmcp/anonymize/<folder>_identifiers-found.csv` |
+| `deidentify_dicom`, `deidentify_files` | `output_dir` (required) | `<folder>_desc-anon/` beside the input |
+| `deface` image | `output_path` (required) | `<stem>_desc-quickshear.nii.gz` beside the input |
+| `deface` picture | `<output stem>_deface_qc.png` next to the output | `results/medmcp/anonymize/<image's folders>/<stem>_deface-qc.png` |
+
 ## [0.1.0] - 2026-11-29
 
 ### Fixed
