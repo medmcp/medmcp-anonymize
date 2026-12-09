@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | `deface` image | `output_path` (required) | `<stem>_desc-quickshear.nii.gz` beside the input |
 | `deface` picture | `<output stem>_deface_qc.png` next to the output | `results/medmcp/anonymize/<image's folders>/<stem>_deface-qc.png` |
 
+### Fixed
+
+- Output names: a source whose name ends in `_` or `-` (dcm2niix's `3000534_.nii.gz`) no longer gives a doubled separator (`3000534__desc-…`); `_outputs.py` from medmcp-template.
+
+
 ## [0.1.0] - 2026-11-29
 
 ### Fixed
